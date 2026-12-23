@@ -389,3 +389,5 @@ flowchart LR
 | 20: OWASP | M4 and M8 security review, including the LLM Top 10 |
 | 21: AI | M5 model training, M7 LLM features and AI-native UX |
 | 22: Agile | Board, standups, PR reviews and retros |
+
+**Prerequisite:** Install the .NET 10 SDK and check it with `dotnet --version`.
