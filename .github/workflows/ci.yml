@@ -27,6 +27,40 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: test-results, path: TestResults }
+      - name: Publish test summary
+        if: always()
+        shell: python
+        run: |
+          import os
+          import glob
+          import xml.etree.ElementTree as ET
+
+          total = passed = failed = 0
+          files = glob.glob("TestResults/**/*.trx", recursive=True)
+
+          for file in files:
+              root = ET.parse(file).getroot()
+              counters = root.find(".//{*}Counters")
+
+              if counters is not None:
+                  total += int(counters.get("total", 0))
+                  passed += int(counters.get("passed", 0))
+                  failed += int(counters.get("failed", 0))
+
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as summary:
+              summary.write("## Backend Test Results\n\n")
+
+              if not files:
+                  summary.write("No test result files were generated.\n")
+              else:
+                  summary.write("| Metric | Count |\n")
+                  summary.write("|---|---:|\n")
+                  summary.write(f"| Total Tests | {total} |\n")
+                  summary.write(f"| Passed | {passed} |\n")
+                  summary.write(f"| Failed | {failed} |\n")
+                  summary.write(f"| Other Outcomes | {total - passed - failed} |\n")
+
+      
 
   frontend:
     runs-on: ubuntu-latest
@@ -38,8 +72,10 @@ jobs:
           node-version: lts/*
           cache: npm
           cache-dependency-path: web/newssnap-web/package-lock.json
+      
       - run: npm ci
-      # Add `npx ng lint` here after `ng add angular-eslint` (see the CI issue)
+      - name: Angular lint
+        run: npx ng lint
       - run: npx ng test --watch=false --browsers=ChromeHeadless
       - run: npx ng build --configuration production
 
