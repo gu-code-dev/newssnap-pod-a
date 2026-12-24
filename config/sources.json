@@ -1,0 +1,22 @@
+﻿[
+  { "name": "BBC News", "url": "https://feeds.bbci.co.uk/news/rss.xml", "language": "en", "category": "general" },
+  { "name": "BBC World", "url": "https://feeds.bbci.co.uk/news/world/rss.xml", "language": "en", "category": "world" },
+  { "name": "The Guardian", "url": "https://www.theguardian.com/world/rss", "language": "en", "category": "world" },
+  { "name": "Al Jazeera", "url": "https://www.aljazeera.com/xml/rss/all.xml", "language": "en", "category": "world" },
+  { "name": "NPR News", "url": "https://feeds.npr.org/1001/rss.xml", "language": "en", "category": "general" },
+  { "name": "NDTV", "url": "https://feeds.feedburner.com/ndtvnews-top-stories", "language": "en", "category": "india" },
+  { "name": "Times of India", "url": "https://timesofindia.indiatimes.com/rssfeedstopstories.cms", "language": "en", "category": "india" },
+  { "name": "The Hindu", "url": "https://www.thehindu.com/news/national/feeder/default.rss", "language": "en", "category": "india" },
+  { "name": "BBC Technology", "url": "https://feeds.bbci.co.uk/news/technology/rss.xml", "language": "en", "category": "technology" },
+  { "name": "BBC Sport", "url": "https://feeds.bbci.co.uk/sport/rss.xml", "language": "en", "category": "sports" },
+  { "name": "BBC Hindi", "url": "https://feeds.bbci.co.uk/hindi/rss.xml", "language": "hi", "category": "general" },
+  { "name": "BBC Hindi India", "url": "https://feeds.bbci.co.uk/hindi/india/rss.xml", "language": "hi", "category": "india" },
+  { "name": "Amar Ujala", "url": "https://www.amarujala.com/rss/breaking-news.xml", "language": "hi", "category": "general" },
+  { "name": "ABP Live Hindi", "url": "https://www.abplive.com/home/feed", "language": "hi", "category": "general" },
+  { "name": "Dainik Bhaskar", "url": "https://www.bhaskar.com/rss-v1--category-1061.xml", "language": "hi", "category": "general" },
+  { "name": "BBC Urdu", "url": "https://feeds.bbci.co.uk/urdu/rss.xml", "language": "ur", "category": "general" },
+  { "name": "BBC Urdu Pakistan", "url": "https://feeds.bbci.co.uk/urdu/pakistan/rss.xml", "language": "ur", "category": "world" },
+  { "name": "BBC Urdu World", "url": "https://feeds.bbci.co.uk/urdu/world/rss.xml", "language": "ur", "category": "world" },
+  { "name": "BBC Mundo", "url": "https://feeds.bbci.co.uk/mundo/rss.xml", "language": "es", "category": "world" },
+  { "name": "El Pais", "url": "https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/portada", "language": "es", "category": "general" }
+]
