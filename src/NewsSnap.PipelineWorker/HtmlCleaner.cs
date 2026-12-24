@@ -1,4 +1,5 @@
 ﻿using System.Text.RegularExpressions;
+
 using AngleSharp.Html.Parser;
 
 namespace NewsSnap.PipelineWorker;

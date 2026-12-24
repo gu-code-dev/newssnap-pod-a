@@ -13,8 +13,8 @@ var seed = GetIntArg("--seed", 42);
 var count = GetIntArg("--count", 500);
 var rng = new Random(seed); // same seed = same readers, every time
 
-var firstNames = new[] { "Aarav","Ananya","Arjun","Diya","Ishaan","Kavya","Kabir","Meera","Nitin","Priya","Rahul","Sara","Vikram","Zoya","Aditya","Neha" };
-var lastNames = new[] { "Sharma","Verma","Khan","Patel","Singh","Gupta","Iyer","Das","Yadav","Malik" };
+var firstNames = new[] { "Aarav", "Ananya", "Arjun", "Diya", "Ishaan", "Kavya", "Kabir", "Meera", "Nitin", "Priya", "Rahul", "Sara", "Vikram", "Zoya", "Aditya", "Neha" };
+var lastNames = new[] { "Sharma", "Verma", "Khan", "Patel", "Singh", "Gupta", "Iyer", "Das", "Yadav", "Malik" };
 var languages = new[] { "en", "en", "en", "hi", "hi", "ur", "es" }; // weighted
 var categories = new[] { "general", "india", "world", "technology", "sports" };
 var baseDate = new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero);

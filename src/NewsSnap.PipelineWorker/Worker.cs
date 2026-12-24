@@ -127,4 +127,3 @@ public class Worker(ILogger<Worker> logger) : BackgroundService
         throw new FileNotFoundException("config/sources.json not found. Run from the repo root.");
     }
 }
-
