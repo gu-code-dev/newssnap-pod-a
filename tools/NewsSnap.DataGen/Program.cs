@@ -1,4 +1,4 @@
-﻿using System.Globalization;
+using System.Globalization;
 using System.Text;
 using System.Text.Json;
 
@@ -11,7 +11,8 @@ if (args.Length == 0 || args[0] != "readers")
 
 var seed = GetIntArg("--seed", 42);
 var count = GetIntArg("--count", 500);
-var rng = new Random(seed); // same seed = same readers, every time
+var readerRng = new Random(seed); // readers only: same seed = same readers for everyone
+var interactionRng = new Random(seed + 1); // interactions only, must not change the readers
 
 var firstNames = new[] { "Aarav", "Ananya", "Arjun", "Diya", "Ishaan", "Kavya", "Kabir", "Meera", "Nitin", "Priya", "Rahul", "Sara", "Vikram", "Zoya", "Aditya", "Neha" };
 var lastNames = new[] { "Sharma", "Verma", "Khan", "Patel", "Singh", "Gupta", "Iyer", "Das", "Yadav", "Malik" };
@@ -32,21 +33,21 @@ var typeCounts = new Dictionary<string, int>();
 
 for (var i = 1; i <= count; i++)
 {
-    var readerId = DeterministicGuid(rng);
-    var name = $"{firstNames[rng.Next(firstNames.Length)]} {lastNames[rng.Next(lastNames.Length)]}";
-    var language = languages[rng.Next(languages.Length)];
+    var readerId = DeterministicGuid(readerRng);
+    var name = $"{firstNames[readerRng.Next(firstNames.Length)]} {lastNames[readerRng.Next(lastNames.Length)]}";
+    var language = languages[readerRng.Next(languages.Length)];
     // Each reader likes 2 categories. This pattern is what the recommender will learn.
-    var preferred = categories.OrderBy(_ => rng.Next()).Take(2).ToArray();
+    var preferred = categories.OrderBy(_ => readerRng.Next()).Take(2).ToArray();
     readerLines.Add(string.Join(",", readerId, $"reader{i}@example.com", Csv(name), language, Csv(string.Join(";", preferred))));
 
-    var interactionCount = rng.Next(5, 31);
+    var interactionCount = interactionRng.Next(5, 31);
     for (var j = 0; j < interactionCount; j++)
     {
-        var article = PickArticle(rng, articles, language, preferred, categories);
-        var roll = rng.NextDouble();
+        var article = PickArticle(interactionRng, articles, language, preferred, categories);
+        var roll = interactionRng.NextDouble();
         var type = roll < 0.60 ? "Like" : roll < 0.85 ? "Save" : "Share"; // Save = bookmark
         typeCounts[type] = typeCounts.GetValueOrDefault(type) + 1;
-        var createdAt = baseDate.AddDays(rng.Next(0, 30)).AddMinutes(rng.Next(0, 1440));
+        var createdAt = baseDate.AddDays(interactionRng.Next(0, 30)).AddMinutes(interactionRng.Next(0, 1440));
         interactionLines.Add(string.Join(",", readerId, Csv(article.Link), article.Category, article.Language, type,
             createdAt.ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture)));
     }

@@ -1,4 +1,4 @@
-﻿using System.ServiceModel.Syndication;
+using System.ServiceModel.Syndication;
 using System.Text.Json;
 using System.Xml;
 
@@ -99,6 +99,7 @@ public class Worker(ILogger<Worker> logger) : BackgroundService
 
     private static async Task ExportPairsAsync(string path, List<IngestedArticle> articles, CancellationToken ct)
     {
+        if (File.Exists(path)) return; // never overwrite hand-added labels
         var lines = new List<string> { "headline1,link1,headline2,link2,label" };
         foreach (var group in articles.GroupBy(a => (a.Language, a.Category)))
         {
