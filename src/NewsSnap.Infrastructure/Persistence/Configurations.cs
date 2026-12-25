@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+
 using NewsSnap.Domain.Entities;
 using NewsSnap.Domain.ValueObjects;
 
