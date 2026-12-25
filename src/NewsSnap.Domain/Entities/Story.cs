@@ -17,6 +17,11 @@ public sealed class Story
 
     public IReadOnlyCollection<Article> Articles => _articles.AsReadOnly();
 
+    private Story()   // used by EF Core
+    {
+        Headline = null!;
+    }
+
     public IReadOnlyCollection<Source> Sources =>
         _articles.Select(a => a.Source)
             .DistinctBy(s => s.Id)

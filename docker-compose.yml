@@ -12,7 +12,7 @@ x-dotnet-env: &dotnet-env
 
 services:
   sqlserver:
-    image: mcr.microsoft.com/mssql/server:2022-latest
+    build: ./deploy/sqlserver
     profiles: ["infra", "full"]
     environment:
       ACCEPT_EULA: "Y"
