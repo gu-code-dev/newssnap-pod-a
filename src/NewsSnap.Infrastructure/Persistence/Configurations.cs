@@ -48,6 +48,8 @@ public sealed class StoryConfiguration : IEntityTypeConfiguration<Story>
         b.Ignore(x => x.Sources);
         b.HasMany(x => x.Articles).WithOne().HasForeignKey("StoryId")
             .OnDelete(DeleteBehavior.Restrict);
+        b.HasOne<Category>().WithMany().HasForeignKey(x => x.CategoryId)
+            .OnDelete(DeleteBehavior.SetNull);
     }
 }
 

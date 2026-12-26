@@ -13,6 +13,15 @@ builder.Services.AddDbContext<NewsSnapDbContext>(options =>
 
 var app = builder.Build();
 
+if (args.Contains("--seed"))
+{
+    using var scope = app.Services.CreateScope();
+    var db = scope.ServiceProvider.GetRequiredService<NewsSnapDbContext>();
+    var path = Path.Combine(app.Environment.ContentRootPath, "..", "..", "config", "sources.json");
+    await SourceSeeder.SeedAsync(db, path);
+    return;
+}
+
 if (app.Environment.IsDevelopment())
 {
     // OpenAPI document: /openapi/v1.json. Swagger UI: /swagger

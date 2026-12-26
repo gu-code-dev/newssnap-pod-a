@@ -201,6 +201,9 @@ namespace NewsSnap.Infrastructure.Persistence.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<Guid?>("CategoryId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<string>("Headline")
                         .IsRequired()
                         .HasMaxLength(500)
@@ -212,6 +215,8 @@ namespace NewsSnap.Infrastructure.Persistence.Migrations
                         .HasColumnType("nvarchar(20)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("CategoryId");
 
                     b.ToTable("Stories");
                 });
@@ -252,6 +257,14 @@ namespace NewsSnap.Infrastructure.Persistence.Migrations
                     b.HasOne("NewsSnap.Domain.Entities.Story", null)
                         .WithMany()
                         .HasForeignKey("StoryId");
+                });
+
+            modelBuilder.Entity("NewsSnap.Domain.Entities.Story", b =>
+                {
+                    b.HasOne("NewsSnap.Domain.Entities.Category", null)
+                        .WithMany()
+                        .HasForeignKey("CategoryId")
+                        .OnDelete(DeleteBehavior.SetNull);
                 });
 
             modelBuilder.Entity("NewsSnap.Domain.Entities.Story", b =>
