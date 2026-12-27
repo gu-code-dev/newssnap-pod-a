@@ -1,8 +1,8 @@
-\# Issue 7 - SQL Query Plans and Performance Optimization
+# Issue 7 - SQL Query Plans and Performance Optimization
 
 
 
-\## 1. Overview
+## 1. Overview
 
 
 
@@ -16,43 +16,43 @@ The implementation includes:
 
 
 
-\- dbo.vw\_TrendingStories
+- dbo.vw_TrendingStories
 
-\- dbo.vw\_FeedHealth
+- dbo.vw_FeedHealth
 
-\- dbo.sp\_ReaderTopCategories
+- dbo.sp_ReaderTopCategories
 
-\- Composite indexes for query optimization
+- Composite indexes for query optimization
 
-\- Feed health tracking counters
+- Feed health tracking counters
 
-\- SQL versus LINQ integration tests
+- SQL versus LINQ integration tests
 
-\- Migration rollback and reapply verification
-
-
-
-\## 2. Testing Environment
+- Migration rollback and reapply verification
 
 
 
-\- Database: Microsoft SQL Server 2022
-
-\- Environment: Docker Desktop
-
-\- Framework: ASP.NET Core / .NET 10
-
-\- ORM: Entity Framework Core
-
-\- Execution plans: SET SHOWPLAN\_TEXT ON
-
-\- Performance measurement: SET STATISTICS IO ON
-
-\- Execution timing: SET STATISTICS TIME ON
+## 2. Testing Environment
 
 
 
-\### Test Dataset
+- Database: Microsoft SQL Server 2022
+
+- Environment: Docker Desktop
+
+- Framework: ASP.NET Core / .NET 10
+
+- ORM: Entity Framework Core
+
+- Execution plans: SET SHOWPLAN_TEXT ON
+
+- Performance measurement: SET STATISTICS IO ON
+
+- Execution timing: SET STATISTICS TIME ON
+
+
+
+### Test Dataset
 
 
 
@@ -78,11 +78,11 @@ Synthetic test data was used for local benchmarking.
 
 
 
-\## 3. Query 1 - Recent Story Reads
+## 3. Query 1 - Recent Story Reads
 
 
 
-\### SQL Query
+### SQL Query
 
 
 
@@ -92,7 +92,7 @@ SELECT
 
 &#x20;   StoryId,
 
-&#x20;   COUNT(\*) AS ReadsLast6Hours
+&#x20;   COUNT(*) AS ReadsLast6Hours
 
 FROM dbo.Interactions
 
@@ -108,7 +108,7 @@ GROUP BY StoryId;
 
 
 
-\### Old Execution Plan
+### Old Execution Plan
 
 
 
@@ -120,7 +120,7 @@ Compute Scalar
 
 &#x20;   Sort (StoryId)
 
-&#x20;     Clustered Index Scan (PK\_Interactions)
+&#x20;     Clustered Index Scan (PK_Interactions)
 
 ```
 
@@ -132,13 +132,13 @@ filtered records by interaction kind and creation time.
 
 
 
-\### New Index
+### New Index
 
 
 
 ```sql
 
-CREATE INDEX IX\_Interactions\_Kind\_CreatedAt\_StoryId
+CREATE INDEX IX_Interactions_Kind_CreatedAt_StoryId
 
 ON dbo.Interactions (Kind, CreatedAt, StoryId);
 
@@ -146,7 +146,7 @@ ON dbo.Interactions (Kind, CreatedAt, StoryId);
 
 
 
-\### New Execution Plan
+### New Execution Plan
 
 
 
@@ -160,7 +160,7 @@ Compute Scalar
 
 &#x20;     Index Seek
 
-&#x20;       IX\_Interactions\_Kind\_CreatedAt\_StoryId
+&#x20;       IX_Interactions_Kind_CreatedAt_StoryId
 
 ```
 
@@ -172,7 +172,7 @@ Read interactions within the required time range.
 
 
 
-\### Performance Results
+### Performance Results
 
 
 
@@ -192,11 +192,11 @@ Logical read reduction: 94.12%.
 
 
 
-\## 4. Query 2 - Distinct Sources Per Story
+## 4. Query 2 - Distinct Sources Per Story
 
 
 
-\### SQL Query
+### SQL Query
 
 
 
@@ -216,7 +216,7 @@ GROUP BY StoryId;
 
 
 
-\### Old Execution Plan
+### Old Execution Plan
 
 
 
@@ -228,7 +228,7 @@ Compute Scalar
 
 &#x20;   Sort (Distinct StoryId, SourceId)
 
-&#x20;     Clustered Index Scan (PK\_Articles)
+&#x20;     Clustered Index Scan (PK_Articles)
 
 ```
 
@@ -240,13 +240,13 @@ and required an additional sorting operation.
 
 
 
-\### New Index
+### New Index
 
 
 
 ```sql
 
-CREATE INDEX IX\_Articles\_StoryId\_SourceId
+CREATE INDEX IX_Articles_StoryId_SourceId
 
 ON dbo.Articles (StoryId, SourceId);
 
@@ -254,7 +254,7 @@ ON dbo.Articles (StoryId, SourceId);
 
 
 
-\### New Execution Plan
+### New Execution Plan
 
 
 
@@ -268,7 +268,7 @@ Compute Scalar
 
 &#x20;     Index Scan
 
-&#x20;       IX\_Articles\_StoryId\_SourceId
+&#x20;       IX_Articles_StoryId_SourceId
 
 ```
 
@@ -286,7 +286,7 @@ aggregates records across all stories.
 
 
 
-\### Performance Results
+### Performance Results
 
 
 
@@ -306,11 +306,11 @@ Logical read reduction: 82.18%.
 
 
 
-\## 5. Query 3 - Articles Published by a Source
+## 5. Query 3 - Articles Published by a Source
 
 
 
-\### SQL Query
+### SQL Query
 
 
 
@@ -320,7 +320,7 @@ SELECT
 
 &#x20;   SourceId,
 
-&#x20;   COUNT(\*) AS ItemsPerDay
+&#x20;   COUNT(*) AS ItemsPerDay
 
 FROM dbo.Articles
 
@@ -346,7 +346,7 @@ GROUP BY SourceId;
 
 
 
-\### Old Execution Plan
+### Old Execution Plan
 
 
 
@@ -360,11 +360,11 @@ Compute Scalar
 
 &#x20;     Top
 
-&#x20;       Clustered Index Scan (PK\_Sources)
+&#x20;       Clustered Index Scan (PK_Sources)
 
 &#x20;     Hash Match (Aggregate)
 
-&#x20;       Clustered Index Scan (PK\_Articles)
+&#x20;       Clustered Index Scan (PK_Articles)
 
 ```
 
@@ -376,13 +376,13 @@ to identify articles published within the time range.
 
 
 
-\### New Index
+### New Index
 
 
 
 ```sql
 
-CREATE INDEX IX\_Articles\_SourceId\_PublishedAt
+CREATE INDEX IX_Articles_SourceId_PublishedAt
 
 ON dbo.Articles (SourceId, PublishedAt);
 
@@ -390,7 +390,7 @@ ON dbo.Articles (SourceId, PublishedAt);
 
 
 
-\### New Execution Plan
+### New Execution Plan
 
 
 
@@ -404,11 +404,11 @@ Compute Scalar
 
 &#x20;     Top
 
-&#x20;       Clustered Index Scan (PK\_Sources)
+&#x20;       Clustered Index Scan (PK_Sources)
 
 &#x20;     Index Seek
 
-&#x20;       IX\_Articles\_SourceId\_PublishedAt
+&#x20;       IX_Articles_SourceId_PublishedAt
 
 ```
 
@@ -420,7 +420,7 @@ and the PublishedAt date range.
 
 
 
-\### Performance Results
+### Performance Results
 
 
 
@@ -444,7 +444,7 @@ Logical read reduction: 97.06%.
 
 
 
-\## 6. Overall Performance Comparison
+## 6. Overall Performance Comparison
 
 
 
@@ -484,7 +484,7 @@ was below the measurement resolution.
 
 The execution plans above are condensed representations
 
-of the captured SHOWPLAN\_TEXT output.
+of the captured SHOWPLAN_TEXT output.
 
 
 
@@ -496,11 +496,11 @@ execution-plan queries used SYSDATETIMEOFFSET().
 
 
 
-\## 7. SQL Objects
+## 7. SQL Objects
 
 
 
-\### vw\_TrendingStories
+### vw_TrendingStories
 
 
 
@@ -508,17 +508,17 @@ Returns:
 
 
 
-\- StoryId
+- StoryId
 
-\- Headline
+- Headline
 
-\- CategoryId
+- CategoryId
 
-\- Status
+- Status
 
-\- SourceCount
+- SourceCount
 
-\- ReadsLast6Hours
+- ReadsLast6Hours
 
 
 
@@ -534,7 +534,7 @@ previous six hours.
 
 
 
-\### vw\_FeedHealth
+### vw_FeedHealth
 
 
 
@@ -542,19 +542,19 @@ Returns:
 
 
 
-\- SourceId
+- SourceId
 
-\- Name
+- Name
 
-\- FeedUrl
+- FeedUrl
 
-\- Health
+- Health
 
-\- LastSuccessAt
+- LastSuccessAt
 
-\- ConsecutiveFailures
+- ConsecutiveFailures
 
-\- ItemsPerDay
+- ItemsPerDay
 
 
 
@@ -564,7 +564,7 @@ previous 24 hours.
 
 
 
-\### sp\_ReaderTopCategories
+### sp_ReaderTopCategories
 
 
 
@@ -588,7 +588,7 @@ tie-breaking.
 
 
 
-\## 8. Migration Management
+## 8. Migration Management
 
 
 
@@ -596,7 +596,7 @@ Migration:
 
 
 
-20261226224555\_AddTrendingAndFeedHealth
+20261226224555_AddTrendingAndFeedHealth
 
 
 
@@ -604,13 +604,13 @@ The Up method:
 
 
 
-\- Adds feed health columns.
+- Adds feed health columns.
 
-\- Creates composite indexes.
+- Creates composite indexes.
 
-\- Creates both SQL views.
+- Creates both SQL views.
 
-\- Creates the stored procedure.
+- Creates the stored procedure.
 
 
 
@@ -618,13 +618,13 @@ The Down method:
 
 
 
-\- Removes the stored procedure and views.
+- Removes the stored procedure and views.
 
-\- Removes the new indexes.
+- Removes the new indexes.
 
-\- Removes feed health columns.
+- Removes feed health columns.
 
-\- Restores the original article indexes.
+- Restores the original article indexes.
 
 
 
@@ -634,11 +634,11 @@ isolated SQL Server Testcontainers database.
 
 
 
-\## 9. Test Verification
+## 9. Test Verification
 
 
 
-\### Unit Tests
+### Unit Tests
 
 
 
@@ -646,7 +646,7 @@ SourceTests: 9 passed, 0 failed.
 
 
 
-\### Integration Tests
+### Integration Tests
 
 
 
@@ -654,15 +654,15 @@ SourceTests: 9 passed, 0 failed.
 
 |---|---|
 
-| Database\_AllMigrationsApplied | Passed |
+| Database_AllMigrationsApplied | Passed |
 
-| TrendingStories\_MatchesLinq | Passed |
+| TrendingStories_MatchesLinq | Passed |
 
-| FeedHealth\_MatchesLinq | Passed |
+| FeedHealth_MatchesLinq | Passed |
 
-| ReaderTopCategories\_MatchesLinq | Passed |
+| ReaderTopCategories_MatchesLinq | Passed |
 
-| Migration\_CanRollbackAndReapply | Passed |
+| Migration_CanRollbackAndReapply | Passed |
 
 
 
@@ -676,43 +676,43 @@ against equivalent LINQ queries.
 
 
 
-\### Build and Formatting
+### Build and Formatting
 
 
 
-\- Release build: Passed
+- Release build: Passed
 
-\- Code formatting verification: Passed
+- Code formatting verification: Passed
 
-\- Complete backend test suite: 68 passed, 0 failed, 0 skipped
+- Complete backend test suite: 68 passed, 0 failed, 0 skipped
 
-\- GitHub CI verification: Pending## 10. Implementation Notes
+- GitHub CI verification: Pending## 10. Implementation Notes
 
 
 
-\- Read interactions are unique per reader, story and
+- Read interactions are unique per reader, story and
 
 &#x20; interaction type under the existing composite key.
 
-\- Repeated reads by the same reader are not counted
+- Repeated reads by the same reader are not counted
 
 &#x20; as separate events.
 
-\- ItemsPerDay measures publication time, not ingestion time.
+- ItemsPerDay measures publication time, not ingestion time.
 
-\- Feed health counters must be updated by the ingestion
+- Feed health counters must be updated by the ingestion
 
 &#x20; pipeline during successful and failed feed operations.
 
-\- The current failure policy marks the source as Degraded.
+- The current failure policy marks the source as Degraded.
 
 &#x20; No automatic Unavailable threshold is defined.
 
-\- Distinct source counts are not restricted to six hours.
+- Distinct source counts are not restricted to six hours.
 
 
 
-\## 11. Conclusion
+## 11. Conclusion
 
 
 
