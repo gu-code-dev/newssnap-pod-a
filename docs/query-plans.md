@@ -90,17 +90,17 @@ Synthetic test data was used for local benchmarking.
 
 SELECT
 
-&#x20;   StoryId,
+    StoryId,
 
-&#x20;   COUNT(*) AS ReadsLast6Hours
+    COUNT(*) AS ReadsLast6Hours
 
 FROM dbo.Interactions
 
 WHERE Kind = 'Read'
 
-&#x20; AND CreatedAt >= DATEADD(HOUR, -6, SYSDATETIMEOFFSET())
+  AND CreatedAt >= DATEADD(HOUR, -6, SYSDATETIMEOFFSET())
 
-&#x20; AND CreatedAt <= SYSDATETIMEOFFSET()
+  AND CreatedAt <= SYSDATETIMEOFFSET()
 
 GROUP BY StoryId;
 
@@ -116,11 +116,11 @@ GROUP BY StoryId;
 
 Compute Scalar
 
-&#x20; Stream Aggregate
+  Stream Aggregate
 
-&#x20;   Sort (StoryId)
+    Sort (StoryId)
 
-&#x20;     Clustered Index Scan (PK_Interactions)
+      Clustered Index Scan (PK_Interactions)
 
 ```
 
@@ -154,13 +154,13 @@ ON dbo.Interactions (Kind, CreatedAt, StoryId);
 
 Compute Scalar
 
-&#x20; Stream Aggregate
+  Stream Aggregate
 
-&#x20;   Sort
+    Sort
 
-&#x20;     Index Seek
+      Index Seek
 
-&#x20;       IX_Interactions_Kind_CreatedAt_StoryId
+        IX_Interactions_Kind_CreatedAt_StoryId
 
 ```
 
@@ -204,9 +204,9 @@ Logical read reduction: 94.12%.
 
 SELECT
 
-&#x20;   StoryId,
+    StoryId,
 
-&#x20;   COUNT(DISTINCT SourceId) AS SourceCount
+    COUNT(DISTINCT SourceId) AS SourceCount
 
 FROM dbo.Articles
 
@@ -224,11 +224,11 @@ GROUP BY StoryId;
 
 Compute Scalar
 
-&#x20; Stream Aggregate
+  Stream Aggregate
 
-&#x20;   Sort (Distinct StoryId, SourceId)
+    Sort (Distinct StoryId, SourceId)
 
-&#x20;     Clustered Index Scan (PK_Articles)
+      Clustered Index Scan (PK_Articles)
 
 ```
 
@@ -262,13 +262,13 @@ ON dbo.Articles (StoryId, SourceId);
 
 Compute Scalar
 
-&#x20; Stream Aggregate (StoryId)
+  Stream Aggregate (StoryId)
 
-&#x20;   Stream Aggregate (StoryId, SourceId)
+    Stream Aggregate (StoryId, SourceId)
 
-&#x20;     Index Scan
+      Index Scan
 
-&#x20;       IX_Articles_StoryId_SourceId
+        IX_Articles_StoryId_SourceId
 
 ```
 
@@ -318,9 +318,9 @@ Logical read reduction: 82.18%.
 
 SELECT
 
-&#x20;   SourceId,
+    SourceId,
 
-&#x20;   COUNT(*) AS ItemsPerDay
+    COUNT(*) AS ItemsPerDay
 
 FROM dbo.Articles
 
@@ -328,11 +328,11 @@ WHERE SourceId =
 
 (
 
-&#x20;   SELECT TOP (1) Id
+    SELECT TOP (1) Id
 
-&#x20;   FROM dbo.Sources
+    FROM dbo.Sources
 
-&#x20;   ORDER BY Id
+    ORDER BY Id
 
 )
 
@@ -354,17 +354,17 @@ GROUP BY SourceId;
 
 Compute Scalar
 
-&#x20; Stream Aggregate
+  Stream Aggregate
 
-&#x20;   Nested Loops
+    Nested Loops
 
-&#x20;     Top
+      Top
 
-&#x20;       Clustered Index Scan (PK_Sources)
+        Clustered Index Scan (PK_Sources)
 
-&#x20;     Hash Match (Aggregate)
+      Hash Match (Aggregate)
 
-&#x20;       Clustered Index Scan (PK_Articles)
+        Clustered Index Scan (PK_Articles)
 
 ```
 
@@ -398,17 +398,17 @@ ON dbo.Articles (SourceId, PublishedAt);
 
 Compute Scalar
 
-&#x20; Stream Aggregate
+  Stream Aggregate
 
-&#x20;   Nested Loops
+    Nested Loops
 
-&#x20;     Top
+      Top
 
-&#x20;       Clustered Index Scan (PK_Sources)
+        Clustered Index Scan (PK_Sources)
 
-&#x20;     Index Seek
+      Index Seek
 
-&#x20;       IX_Articles_SourceId_PublishedAt
+        IX_Articles_SourceId_PublishedAt
 
 ```
 
@@ -692,21 +692,21 @@ against equivalent LINQ queries.
 
 - Read interactions are unique per reader, story and
 
-&#x20; interaction type under the existing composite key.
+  interaction type under the existing composite key.
 
 - Repeated reads by the same reader are not counted
 
-&#x20; as separate events.
+  as separate events.
 
 - ItemsPerDay measures publication time, not ingestion time.
 
 - Feed health counters must be updated by the ingestion
 
-&#x20; pipeline during successful and failed feed operations.
+  pipeline during successful and failed feed operations.
 
 - The current failure policy marks the source as Degraded.
 
-&#x20; No automatic Unavailable threshold is defined.
+  No automatic Unavailable threshold is defined.
 
 - Distinct source counts are not restricted to six hours.
 
