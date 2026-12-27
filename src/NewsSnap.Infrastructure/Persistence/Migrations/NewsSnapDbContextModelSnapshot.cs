@@ -64,9 +64,9 @@ namespace NewsSnap.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("PublishedAt");
 
-                    b.HasIndex("SourceId");
+                    b.HasIndex("SourceId", "PublishedAt");
 
-                    b.HasIndex("StoryId");
+                    b.HasIndex("StoryId", "SourceId");
 
                     b.ToTable("Articles");
                 });
@@ -112,6 +112,8 @@ namespace NewsSnap.Infrastructure.Persistence.Migrations
                     b.HasKey("ReaderId", "StoryId", "Type");
 
                     b.HasIndex("StoryId");
+
+                    b.HasIndex("Type", "CreatedAt", "StoryId");
 
                     b.ToTable("Interactions");
                 });
@@ -172,6 +174,9 @@ namespace NewsSnap.Infrastructure.Persistence.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<int>("ConsecutiveFailures")
+                        .HasColumnType("int");
+
                     b.Property<string>("FeedUrl")
                         .IsRequired()
                         .HasMaxLength(800)
@@ -181,6 +186,9 @@ namespace NewsSnap.Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
+
+                    b.Property<DateTimeOffset?>("LastSuccessAt")
+                        .HasColumnType("datetimeoffset");
 
                     b.Property<string>("Name")
                         .IsRequired()

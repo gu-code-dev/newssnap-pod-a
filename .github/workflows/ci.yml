@@ -22,6 +22,8 @@ jobs:
       - run: dotnet restore
       - run: dotnet build --no-restore -c Release
       - run: dotnet format --verify-no-changes --no-restore
+      - name: Build SQL Server test image
+        run: docker build -t newssnap-sqlserver:latest ./deploy/sqlserver
       - name: Test with coverage (Testcontainers uses the runner's Docker)
         run: dotnet test --no-build -c Release --collect:"XPlat Code Coverage" --logger trx --results-directory TestResults
       - uses: actions/upload-artifact@v4

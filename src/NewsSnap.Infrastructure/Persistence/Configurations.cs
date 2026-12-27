@@ -23,6 +23,9 @@ public sealed class ArticleConfiguration : IEntityTypeConfiguration<Article>
     public void Configure(EntityTypeBuilder<Article> b)
     {
         b.HasKey(x => x.Id);
+        b.HasIndex("StoryId", "SourceId");
+
+        b.HasIndex("SourceId", nameof(Article.PublishedAt));
         b.Property(x => x.Title).HasMaxLength(500);
         b.Property(x => x.Link).HasMaxLength(800);
         b.Property(x => x.Extract).HasMaxLength(2000);
@@ -64,17 +67,26 @@ public sealed class ReaderConfiguration : IEntityTypeConfiguration<Reader>
     }
 }
 
-public sealed class InteractionConfiguration : IEntityTypeConfiguration<Interaction>
+public sealed class InteractionConfiguration
+    : IEntityTypeConfiguration<Interaction>
 {
     public void Configure(EntityTypeBuilder<Interaction> b)
     {
         b.HasKey(x => new { x.ReaderId, x.StoryId, x.Type });
+
         b.Property(x => x.Type).HasColumnName("Kind")
             .HasConversion<string>().HasMaxLength(20);
+
         b.Property(x => x.Id);
         b.Property(x => x.CreatedAt);
-        b.HasOne<Reader>().WithMany().HasForeignKey(x => x.ReaderId);
-        b.HasOne<Story>().WithMany().HasForeignKey(x => x.StoryId);
+
+        b.HasOne<Reader>().WithMany()
+            .HasForeignKey(x => x.ReaderId);
+
+        b.HasOne<Story>().WithMany()
+            .HasForeignKey(x => x.StoryId);
+
+        b.HasIndex(x => new { x.Type, x.CreatedAt, x.StoryId });
     }
 }
 
