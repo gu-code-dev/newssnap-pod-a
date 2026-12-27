@@ -280,7 +280,7 @@ docs/                    plans, reviews and logs
 | `NewsSnap.ML` | Model input and output shapes | Input and output classes | Nothing |
 | `NewsSnap.ML.Trainer` | Trains and checks the models | Training commands, metrics, the quality gate | ML |
 | `NewsSnap.DataGen` | Makes and imports data | Import and generate commands | Domain |
-| `NewsSnap.UnitTests` | Fast tests with no database | xUnit and Moq tests | Domain, Application |
+| `NewsSnap.UnitTests` | Fast tests with no database | xUnit and Moq tests | Domain, Application, PipelineWorker |
 | `NewsSnap.IntegrationTests` | Tests with a real API and database | WebApplicationFactory and Testcontainers tests | Api |
 
 ```mermaid
