@@ -46,6 +46,7 @@ public sealed class StoryConfiguration : IEntityTypeConfiguration<Story>
             .HasMaxLength(500);
         b.Property(x => x.Status).HasConversion<string>().HasMaxLength(20);
         b.Ignore(x => x.Sources);
+        b.HasIndex(x => new { x.Status, x.ReadyAt, x.Id });
         b.HasMany(x => x.Articles).WithOne().HasForeignKey("StoryId")
             .OnDelete(DeleteBehavior.Restrict);
         b.HasOne<Category>().WithMany().HasForeignKey(x => x.CategoryId)
