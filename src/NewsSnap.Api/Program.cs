@@ -1,10 +1,26 @@
+using Microsoft.EntityFrameworkCore;
+
+using NewsSnap.Infrastructure.Persistence;
+
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 builder.Services.AddHealthChecks();
 
+builder.Services.AddDbContext<NewsSnapDbContext>(options =>
+    options.UseSqlServer(builder.Configuration.GetConnectionString("Default")));
+
 var app = builder.Build();
+
+if (args.Contains("--seed"))
+{
+    using var scope = app.Services.CreateScope();
+    var db = scope.ServiceProvider.GetRequiredService<NewsSnapDbContext>();
+    var path = Path.Combine(app.Environment.ContentRootPath, "..", "..", "config", "sources.json");
+    await SourceSeeder.SeedAsync(db, path);
+    return;
+}
 
 if (app.Environment.IsDevelopment())
 {

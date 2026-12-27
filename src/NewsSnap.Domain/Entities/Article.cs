@@ -12,20 +12,33 @@ public sealed class Article
 
     public string Link { get; private set; }
 
+    public string Extract { get; private set; } = string.Empty;
+
     public NormalisedHeadline NormalisedHeadline { get; private set; }
 
     public DateTimeOffset PublishedAt { get; private set; }
+
+    // Used by EF Core when loading from the database
+    private Article()
+    {
+        Source = null!;
+        Title = null!;
+        Link = null!;
+        NormalisedHeadline = null!;
+    }
 
     private Article(
         Source source,
         string title,
         string link,
-        DateTimeOffset publishedAt)
+        DateTimeOffset publishedAt,
+        string extract)
     {
         Id = Guid.NewGuid();
         Source = source;
         Title = title.Trim();
         Link = link;
+        Extract = extract.Trim();
         NormalisedHeadline = NormalisedHeadline.Create(title);
         PublishedAt = publishedAt;
     }
@@ -34,11 +47,13 @@ public sealed class Article
         Source source,
         string title,
         string link,
-        DateTimeOffset publishedAt)
+        DateTimeOffset publishedAt,
+        string extract = "")
     {
         ArgumentNullException.ThrowIfNull(source);
         ArgumentException.ThrowIfNullOrWhiteSpace(title);
         ArgumentException.ThrowIfNullOrWhiteSpace(link);
+        ArgumentNullException.ThrowIfNull(extract);
 
         if (!Uri.TryCreate(link, UriKind.Absolute, out var uri) ||
             (uri.Scheme != Uri.UriSchemeHttp &&
@@ -49,6 +64,6 @@ public sealed class Article
                 nameof(link));
         }
 
-        return new Article(source, title, link, publishedAt);
+        return new Article(source, title, link, publishedAt, extract);
     }
 }

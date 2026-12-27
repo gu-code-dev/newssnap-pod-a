@@ -389,3 +389,5 @@ flowchart LR
 | 20: OWASP | M4 and M8 security review, including the LLM Top 10 |
 | 21: AI | M5 model training, M7 LLM features and AI-native UX |
 | 22: Agile | Board, standups, PR reviews and retros |
+
+After setting the connection string, create the tables with dotnet ef database update --project src/NewsSnap.Infrastructure --startup-project src/NewsSnap.Api, then add the sources with dotnet run --project src/NewsSnap.Api -- --seed

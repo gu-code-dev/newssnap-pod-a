@@ -15,7 +15,16 @@ public sealed class Story
 
     public StoryStatus Status { get; private set; }
 
+    public Guid? CategoryId { get; private set; }
+
+    public void AssignCategory(Guid categoryId) => CategoryId = categoryId;
+
     public IReadOnlyCollection<Article> Articles => _articles.AsReadOnly();
+
+    private Story()   // used by EF Core
+    {
+        Headline = null!;
+    }
 
     public IReadOnlyCollection<Source> Sources =>
         _articles.Select(a => a.Source)
