@@ -739,4 +739,3 @@ The implementation has passed targeted unit tests,
 SQL versus LINQ integration tests, migration rollback
 
 testing and local build and formatting checks.
-
