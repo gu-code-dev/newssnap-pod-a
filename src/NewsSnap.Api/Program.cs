@@ -3,6 +3,7 @@ using FluentValidation;
 using Microsoft.EntityFrameworkCore;
 
 using NewsSnap.Application.Feed;
+using NewsSnap.Application.Sources;
 using NewsSnap.Infrastructure.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -14,6 +15,8 @@ builder.Services.AddProblemDetails();
 
 builder.Services.AddScoped<IStoryReadStore, StoryReadStore>();
 builder.Services.AddScoped<IFeedService, FeedService>();
+builder.Services.AddScoped<ISourceStore, SourceStore>();
+builder.Services.AddScoped<ISourceService, SourceService>();
 builder.Services.AddSingleton<IValidator<FeedRequest>, FeedRequestValidator>();
 builder.Services.AddSingleton<IValidator<SearchRequest>, SearchRequestValidator>();
 
