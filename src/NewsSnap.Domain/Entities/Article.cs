@@ -66,4 +66,5 @@ public sealed class Article
 
         return new Article(source, title, link, publishedAt, extract);
     }
+    public void ClearExtract() => Extract = string.Empty;
 }
