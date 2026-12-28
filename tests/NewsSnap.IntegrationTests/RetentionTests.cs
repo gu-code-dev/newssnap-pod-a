@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+
 using NewsSnap.Application.Retention;
 using NewsSnap.Domain.Entities;
 using NewsSnap.Infrastructure.Persistence;
@@ -64,4 +65,3 @@ public sealed class RetentionTests(WebApplicationFactory<Program> factory)
         }
     }
 }
-

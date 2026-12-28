@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 
-using NewsSnap.Infrastructure.Persistence;
 using NewsSnap.Application.Retention;
+using NewsSnap.Infrastructure.Persistence;
 using NewsSnap.Infrastructure.Retention;
 
 var builder = WebApplication.CreateBuilder(args);

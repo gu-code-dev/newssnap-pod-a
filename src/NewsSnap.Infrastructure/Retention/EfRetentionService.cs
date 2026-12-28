@@ -1,5 +1,7 @@
 using System.Data;
+
 using Microsoft.EntityFrameworkCore;
+
 using NewsSnap.Application.Retention;
 using NewsSnap.Infrastructure.Persistence;
 
