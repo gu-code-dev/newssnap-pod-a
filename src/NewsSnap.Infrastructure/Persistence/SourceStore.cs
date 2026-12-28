@@ -15,4 +15,8 @@ public sealed class SourceStore(NewsSnapDbContext db) : ISourceStore
         db.Sources.Add(source);
         await db.SaveChangesAsync(ct);
     }
+    public Task<Source?> FindAsync(Guid id, CancellationToken ct) =>
+    db.Sources.FirstOrDefaultAsync(s => s.Id == id, ct);
+
+    public Task SaveAsync(CancellationToken ct) => db.SaveChangesAsync(ct);
 }

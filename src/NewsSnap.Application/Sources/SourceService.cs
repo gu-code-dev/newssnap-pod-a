@@ -13,11 +13,20 @@ public interface ISourceStore
     Task<bool> ExistsAsync(string feedUrl, CancellationToken ct);
 
     Task AddAsync(Source source, CancellationToken ct);
+
+    Task<Source?> FindAsync(Guid id, CancellationToken ct);
+
+    Task SaveAsync(CancellationToken ct);
 }
 
 public interface ISourceService
 {
     Task<CreateSourceResult> CreateAsync(CreateSourceRequest request, CancellationToken ct);
+    Task<bool> PauseAsync(Guid id, CancellationToken ct);
+
+    Task<bool> ResumeAsync(Guid id, CancellationToken ct);
+
+    Task<bool> RemoveAsync(Guid id, CancellationToken ct);
 }
 
 public sealed class SourceService(ISourceStore store) : ISourceService
@@ -46,5 +55,23 @@ public sealed class SourceService(ISourceStore store) : ISourceService
         await store.AddAsync(source, ct);
 
         return new(new SourceDto(source.Id, source.Name, source.FeedUrl, source.Health.ToString()), null);
+    }
+    public Task<bool> PauseAsync(Guid id, CancellationToken ct) => ChangeAsync(id, s => s.Pause(), ct);
+
+    public Task<bool> ResumeAsync(Guid id, CancellationToken ct) => ChangeAsync(id, s => s.Resume(), ct);
+
+    public Task<bool> RemoveAsync(Guid id, CancellationToken ct) => ChangeAsync(id, s => s.Remove(), ct);
+
+    private async Task<bool> ChangeAsync(Guid id, Action<Source> change, CancellationToken ct)
+    {
+        var source = await store.FindAsync(id, ct);
+        if (source is null || source.IsRemoved)
+        {
+            return false;
+        }
+
+        change(source);
+        await store.SaveAsync(ct);
+        return true;
     }
 }

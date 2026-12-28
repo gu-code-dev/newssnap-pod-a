@@ -12,6 +12,15 @@ public sealed class Source
     public string FeedUrl { get; private set; }
 
     public SourceHealth Health { get; private set; }
+    public bool IsPaused { get; private set; }
+
+    public bool IsRemoved { get; private set; }
+
+    public void Pause() => IsPaused = true;
+
+    public void Resume() => IsPaused = false;
+
+    public void Remove() => IsRemoved = true;
 
     private Source(string name, string feedUrl)
     {
