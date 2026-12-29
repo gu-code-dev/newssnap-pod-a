@@ -12,6 +12,9 @@ public sealed class Source
     public string FeedUrl { get; private set; }
 
     public SourceHealth Health { get; private set; }
+    public DateTimeOffset? LastSuccessAt { get; private set; }
+
+    public int ConsecutiveFailures { get; private set; }
 
     private Source(string name, string feedUrl)
     {
@@ -46,5 +49,17 @@ public sealed class Source
         }
 
         Health = health;
+    }
+    public void RecordSuccess()
+    {
+        LastSuccessAt = DateTimeOffset.UtcNow;
+        ConsecutiveFailures = 0;
+        Health = SourceHealth.Healthy;
+    }
+
+    public void RecordFailure()
+    {
+        ConsecutiveFailures++;
+        Health = SourceHealth.Degraded;
     }
 }
