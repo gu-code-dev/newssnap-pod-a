@@ -480,3 +480,8 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+# NewsSnap generated data (regenerate, do not commit)
+data/articles.json
+data/readers.csv
+data/interactions.csv

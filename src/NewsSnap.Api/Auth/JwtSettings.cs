@@ -1,0 +1,12 @@
+namespace NewsSnap.Api.Auth;
+
+public sealed class JwtSettings
+{
+    public const string SectionName = "Jwt";
+
+    public string SigningKey { get; set; } = "";
+
+    public string Issuer { get; set; } = "newssnap";
+
+    public string Audience { get; set; } = "newssnap-web";
+}
