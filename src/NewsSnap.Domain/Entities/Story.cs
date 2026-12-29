@@ -15,6 +15,9 @@ public sealed class Story
 
     public StoryStatus Status { get; private set; }
 
+    // When the story entered the feed. Never changes, so feed cursors stay stable.
+    public DateTimeOffset? ReadyAt { get; private set; }
+
     public Guid? CategoryId { get; private set; }
 
     public void AssignCategory(Guid categoryId) => CategoryId = categoryId;
@@ -71,6 +74,7 @@ public sealed class Story
         }
 
         Status = StoryStatus.Ready;
+        ReadyAt = DateTimeOffset.UtcNow;
     }
 
     public void MarkAsFailed()
