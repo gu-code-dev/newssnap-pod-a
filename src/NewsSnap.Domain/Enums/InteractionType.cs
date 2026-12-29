@@ -4,5 +4,6 @@ public enum InteractionType
 {
     Like,
     Save,
-    Share
+    Share,
+    Read
 }

@@ -12,15 +12,21 @@ public sealed class Source
     public string FeedUrl { get; private set; }
 
     public SourceHealth Health { get; private set; }
+
     public bool IsPaused { get; private set; }
 
     public bool IsRemoved { get; private set; }
+
+    public DateTimeOffset? LastSuccessAt { get; private set; }
+
+    public int ConsecutiveFailures { get; private set; }
 
     public void Pause() => IsPaused = true;
 
     public void Resume() => IsPaused = false;
 
     public void Remove() => IsRemoved = true;
+
 
     private Source(string name, string feedUrl)
     {
@@ -55,5 +61,17 @@ public sealed class Source
         }
 
         Health = health;
+    }
+    public void RecordSuccess()
+    {
+        LastSuccessAt = DateTimeOffset.UtcNow;
+        ConsecutiveFailures = 0;
+        Health = SourceHealth.Healthy;
+    }
+
+    public void RecordFailure()
+    {
+        ConsecutiveFailures++;
+        Health = SourceHealth.Degraded;
     }
 }
