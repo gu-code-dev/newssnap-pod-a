@@ -8,7 +8,7 @@ namespace NewsSnap.Api.Controllers;
 [Route("api/v1/stories/{storyId:guid}")]
 public sealed class InteractionsController(IInteractionService service) : ControllerBase
 {
-    [HttpPut("like")]
+    [HttpPost("like")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Like(
@@ -26,7 +26,7 @@ public sealed class InteractionsController(IInteractionService service) : Contro
         CancellationToken ct) =>
         ToResult(await service.SetLikeAsync(readerId, storyId, false, ct));
 
-    [HttpPut("bookmark")]
+    [HttpPost("bookmark")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Bookmark(
