@@ -1,4 +1,3 @@
-using DotNet.Testcontainers.Builders;
 
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -22,56 +21,84 @@ public sealed class FeedDbFixture : IAsyncLifetime
 
     public async Task InitializeAsync()
     {
-        // The repo's image adds full-text search to SQL Server.
-        var image = new ImageFromDockerfileBuilder()
-            .WithDockerfileDirectory(CommonDirectoryPath.GetSolutionDirectory(), "deploy/sqlserver")
-            .WithDockerfile("Dockerfile")
+        _container = new MsSqlBuilder("newssnap-sqlserver:latest")
+            .WithPassword("NewsSnap_Test123!")
             .Build();
-        await image.CreateAsync();
 
-        _container = new MsSqlBuilder(image).Build();
         await _container.StartAsync();
 
-        var connection = new SqlConnectionStringBuilder(_container.GetConnectionString())
+        var connection = new SqlConnectionStringBuilder(
+            _container.GetConnectionString())
         {
             InitialCatalog = "NewsSnapTests"
         };
+
         _factory = new WebApplicationFactory<Program>().WithWebHostBuilder(
-            b => b.UseSetting("ConnectionStrings:Default", connection.ConnectionString));
+            b => b.UseSetting(
+                "ConnectionStrings:Default",
+                connection.ConnectionString));
+
         Client = _factory.CreateClient();
 
         using var scope = _factory.Services.CreateScope();
-        await scope.ServiceProvider.GetRequiredService<NewsSnapDbContext>().Database.MigrateAsync();
+
+        await scope.ServiceProvider
+            .GetRequiredService<NewsSnapDbContext>()
+            .Database.MigrateAsync();
     }
 
     public async Task<Guid> AddCategoryAsync(string name)
     {
         using var scope = _factory!.Services.CreateScope();
-        var db = scope.ServiceProvider.GetRequiredService<NewsSnapDbContext>();
+
+        var db = scope.ServiceProvider
+            .GetRequiredService<NewsSnapDbContext>();
+
         var category = Category.Create(name);
+
         db.Add(category);
         await db.SaveChangesAsync();
+
         return category.Id;
     }
 
-    public async Task<Guid> AddStoryAsync(Guid categoryId, string title, string extract = "")
+    public async Task<Guid> AddStoryAsync(
+        Guid categoryId,
+        string title,
+        string extract = "")
     {
         using var scope = _factory!.Services.CreateScope();
-        var db = scope.ServiceProvider.GetRequiredService<NewsSnapDbContext>();
+
+        var db = scope.ServiceProvider
+            .GetRequiredService<NewsSnapDbContext>();
+
         var key = Guid.NewGuid().ToString("N");
-        var source = Source.Create("Source", $"https://example.com/{key}/rss");
+
+        var source = Source.Create(
+            "Source",
+            $"https://example.com/{key}/rss");
+
         var story = Story.Create(Article.Create(
-            source, title, $"https://example.com/{key}", DateTimeOffset.UtcNow, extract));
+            source,
+            title,
+            $"https://example.com/{key}",
+            DateTimeOffset.UtcNow,
+            extract));
+
         story.MarkAsReady();
         story.AssignCategory(categoryId);
+
         db.Add(story);
         await db.SaveChangesAsync();
+
         return story.Id;
     }
 
     public async Task DisposeAsync()
     {
+        Client?.Dispose();
         _factory?.Dispose();
+
         if (_container is not null)
         {
             await _container.DisposeAsync();
