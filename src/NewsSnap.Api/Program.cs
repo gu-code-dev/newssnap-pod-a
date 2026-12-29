@@ -1,9 +1,9 @@
-using FluentValidation;
+﻿using FluentValidation;
 
 using Microsoft.EntityFrameworkCore;
 
+using NewsSnap.Application.Feed;
 using NewsSnap.Application.Interactions;
-
 using NewsSnap.Infrastructure.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -15,6 +15,12 @@ builder.Services.AddScoped<IInteractionService, InteractionService>();
 builder.Services.AddScoped<IValidator<CreateCommentRequest>, CreateCommentValidator>();
 builder.Services.AddOpenApi();
 builder.Services.AddHealthChecks();
+builder.Services.AddProblemDetails();
+
+builder.Services.AddScoped<IStoryReadStore, StoryReadStore>();
+builder.Services.AddScoped<IFeedService, FeedService>();
+builder.Services.AddSingleton<IValidator<FeedRequest>, FeedRequestValidator>();
+builder.Services.AddSingleton<IValidator<SearchRequest>, SearchRequestValidator>();
 
 builder.Services.AddDbContext<NewsSnapDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("Default")));
@@ -29,6 +35,10 @@ if (args.Contains("--seed"))
     await SourceSeeder.SeedAsync(db, path);
     return;
 }
+
+// Unhandled errors and empty 4xx responses both come back as ProblemDetails.
+app.UseExceptionHandler();
+app.UseStatusCodePages();
 
 if (app.Environment.IsDevelopment())
 {

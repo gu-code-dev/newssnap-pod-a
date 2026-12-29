@@ -64,9 +64,9 @@ namespace NewsSnap.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("PublishedAt");
 
-                    b.HasIndex("SourceId");
+                    b.HasIndex("SourceId", "PublishedAt");
 
-                    b.HasIndex("StoryId");
+                    b.HasIndex("StoryId", "SourceId");
 
                     b.ToTable("Articles");
                 });
@@ -145,6 +145,8 @@ namespace NewsSnap.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("StoryId");
 
+                    b.HasIndex("Type", "CreatedAt", "StoryId");
+
                     b.ToTable("Interactions");
                 });
 
@@ -204,6 +206,9 @@ namespace NewsSnap.Infrastructure.Persistence.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<int>("ConsecutiveFailures")
+                        .HasColumnType("int");
+
                     b.Property<string>("FeedUrl")
                         .IsRequired()
                         .HasMaxLength(800)
@@ -213,6 +218,9 @@ namespace NewsSnap.Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
+
+                    b.Property<DateTimeOffset?>("LastSuccessAt")
+                        .HasColumnType("datetimeoffset");
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -241,6 +249,9 @@ namespace NewsSnap.Infrastructure.Persistence.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
 
+                    b.Property<DateTimeOffset?>("ReadyAt")
+                        .HasColumnType("datetimeoffset");
+
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasMaxLength(20)
@@ -249,6 +260,8 @@ namespace NewsSnap.Infrastructure.Persistence.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("CategoryId");
+
+                    b.HasIndex("Status", "ReadyAt", "Id");
 
                     b.ToTable("Stories");
                 });
