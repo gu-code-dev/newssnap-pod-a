@@ -1,0 +1,18 @@
+@page
+@model NewsSnap.Api.Pages.Admin.Categories.IndexModel
+
+<h1>Categories</h1>
+
+<form method="post" class="mb-3">
+  <label asp-for="Input.Name"></label>
+  <input asp-for="Input.Name" class="form-control" />
+  <span asp-validation-for="Input.Name" class="text-danger"></span>
+  <button class="btn btn-primary mt-2">Save</button>
+</form>
+
+<ul>
+  @foreach (var category in Model.Items)
+  {
+    <li>@category.Name</li>
+  }
+</ul>
