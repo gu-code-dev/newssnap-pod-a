@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 
 using NewsSnap.Domain.Entities;
+using NewsSnap.Infrastructure.Identity;
 
 namespace NewsSnap.Infrastructure.Persistence;
 
@@ -14,6 +15,8 @@ public sealed class NewsSnapDbContext(DbContextOptions<NewsSnapDbContext> option
     public DbSet<Interaction> Interactions => Set<Interaction>();
     public DbSet<Snap> Snaps => Set<Snap>();
     public DbSet<Category> Categories => Set<Category>();
+    public DbSet<UserAccount> Users => Set<UserAccount>();
+    public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder) =>
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(NewsSnapDbContext).Assembly);
