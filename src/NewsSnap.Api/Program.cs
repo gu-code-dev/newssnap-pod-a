@@ -1,8 +1,8 @@
 using FluentValidation;
 
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.OpenApi;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.OpenApi;
 
 using NewsSnap.Api.Auth;
 using NewsSnap.Application.Feed;
