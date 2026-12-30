@@ -11,5 +11,5 @@ public sealed class IndexModel(NewsSnapDbContext db) : PageModel
     public IReadOnlyList<Source> Items { get; private set; } = [];
 
     public async Task OnGetAsync() =>
-        Items = await db.Sources.AsNoTracking().OrderBy(s => s.Name).ToListAsync();
+                Items = await db.Sources.AsNoTracking().Where(s => !s.IsRemoved).OrderBy(s => s.Name).ToListAsync();
 }
