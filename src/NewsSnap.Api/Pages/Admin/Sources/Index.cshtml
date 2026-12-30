@@ -1,0 +1,17 @@
+@page
+@model NewsSnap.Api.Pages.Admin.Sources.IndexModel
+
+<h1>Sources and feed health</h1>
+
+<table class="table">
+  <tr><th>Name</th><th>Health</th><th>Last success</th><th>Failures</th></tr>
+  @foreach (var source in Model.Items)
+  {
+    <tr>
+      <td>@source.Name</td>
+      <td>@source.Health</td>
+      <td>@(source.LastSuccessAt?.ToString("u") ?? "Never")</td>
+      <td>@source.ConsecutiveFailures</td>
+    </tr>
+  }
+</table>
