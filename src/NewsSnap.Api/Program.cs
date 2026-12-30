@@ -2,16 +2,41 @@ using FluentValidation;
 
 using Microsoft.EntityFrameworkCore;
 
+using NewsSnap.Api.Middleware;
 using NewsSnap.Application.Feed;
 using NewsSnap.Application.Retention;
 using NewsSnap.Infrastructure.Persistence;
 
+using Serilog;
+using Serilog.Formatting.Compact;
+
 var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddSerilog((services, loggerConfiguration) =>
+{
+    loggerConfiguration
+        .ReadFrom.Configuration(builder.Configuration)
+        .ReadFrom.Services(services)
+        .Enrich.FromLogContext()
+        .Enrich.With<MaskingEnricher>();
+
+    if (builder.Environment.IsDevelopment())
+    {
+        loggerConfiguration.WriteTo.Console(
+            outputTemplate:
+                "[{Timestamp:HH:mm:ss} {Level:u3}] {CorrelationId} {UserId} {Message:lj}{NewLine}{Exception}");
+    }
+    else
+    {
+        loggerConfiguration.WriteTo.Console(new CompactJsonFormatter());
+    }
+});
 
 builder.Services.AddControllers();
 builder.Services.AddRazorPages();
 builder.Services.AddOpenApi();
 builder.Services.AddHealthChecks();
+builder.Services.AddExceptionHandler<DomainExceptionHandler>();
 builder.Services.AddProblemDetails();
 
 builder.Services.AddScoped<IStoryReadStore, StoryReadStore>();
@@ -43,6 +68,9 @@ if (args.Contains("--retention"))
     Console.WriteLine($"Cleared {count} extracts.");
     return;
 }
+
+app.UseMiddleware<CorrelationIdMiddleware>();
+app.UseSerilogRequestLogging();
 
 // Unhandled errors and empty 4xx responses both come back as ProblemDetails.
 app.UseExceptionHandler();
