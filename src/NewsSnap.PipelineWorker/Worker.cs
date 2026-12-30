@@ -2,6 +2,8 @@ using System.ServiceModel.Syndication;
 using System.Text.Json;
 using System.Xml;
 
+using NewsSnap.PipelineWorker.Resilience;
+
 namespace NewsSnap.PipelineWorker;
 
 public class Worker(ILogger<Worker> logger) : BackgroundService
@@ -13,12 +15,19 @@ public class Worker(ILogger<Worker> logger) : BackgroundService
         WriteIndented = true
     };
 
+    private readonly FeedResilience _resilience = new();
+
     private static HttpClient CreateHttpClient()
     {
-        var client = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+        var client = new HttpClient { Timeout = TimeSpan.FromSeconds(10) };
         client.DefaultRequestHeaders.UserAgent.ParseAdd("NewsSnap/1.0 (+RSS ingest worker)");
         return client;
     }
+
+    private Task<byte[]> DownloadAsync(string url, CancellationToken ct) =>
+        _resilience.For(url)
+            .ExecuteAsync(async token => await Http.GetByteArrayAsync(url, token), ct)
+            .AsTask();
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
@@ -50,11 +59,16 @@ public class Worker(ILogger<Worker> logger) : BackgroundService
         var seenLinks = articles.Select(a => a.Link).ToHashSet(StringComparer.OrdinalIgnoreCase);
         var added = 0;
 
-        foreach (var source in sources)
+        // Start all downloads together, so a slow feed doesn't delay the others
+        var downloads = sources
+            .Select(s => (Source: s, Download: DownloadAsync(s.Url, ct)))
+            .ToList();
+
+        foreach (var (source, download) in downloads)
         {
             try
             {
-                await using var stream = await Http.GetStreamAsync(source.Url, ct);
+                using var stream = new MemoryStream(await download);
                 using var reader = XmlReader.Create(stream);
                 var feed = SyndicationFeed.Load(reader);
                 var countForSource = 0;
@@ -81,7 +95,7 @@ public class Worker(ILogger<Worker> logger) : BackgroundService
                 }
                 logger.LogInformation("{Source}: {Count} new articles", source.Name, countForSource);
             }
-            catch (Exception ex) when (ex is not OperationCanceledException)
+            catch (Exception ex) when (!ct.IsCancellationRequested)
             {
                 logger.LogWarning(ex, "Feed failed, skipping: {Source} {Url}", source.Name, source.Url);
             }
