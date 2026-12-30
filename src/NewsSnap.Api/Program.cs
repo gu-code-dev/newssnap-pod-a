@@ -3,12 +3,14 @@ using FluentValidation;
 using Microsoft.EntityFrameworkCore;
 
 using NewsSnap.Application.Feed;
+using NewsSnap.Application.Retention;
 using NewsSnap.Application.Sources;
 using NewsSnap.Infrastructure.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
+builder.Services.AddRazorPages();
 builder.Services.AddOpenApi();
 builder.Services.AddHealthChecks();
 builder.Services.AddProblemDetails();
@@ -19,6 +21,7 @@ builder.Services.AddScoped<ISourceStore, SourceStore>();
 builder.Services.AddScoped<ISourceService, SourceService>();
 builder.Services.AddSingleton<IValidator<FeedRequest>, FeedRequestValidator>();
 builder.Services.AddSingleton<IValidator<SearchRequest>, SearchRequestValidator>();
+builder.Services.AddScoped<IRetentionService, RetentionService>();
 
 builder.Services.AddDbContext<NewsSnapDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("Default")));
@@ -31,6 +34,16 @@ if (args.Contains("--seed"))
     var db = scope.ServiceProvider.GetRequiredService<NewsSnapDbContext>();
     var path = Path.Combine(app.Environment.ContentRootPath, "..", "..", "config", "sources.json");
     await SourceSeeder.SeedAsync(db, path);
+    return;
+}
+
+if (args.Contains("--retention"))
+{
+    using var scope = app.Services.CreateScope();
+    var service = scope.ServiceProvider.GetRequiredService<IRetentionService>();
+    var days = app.Configuration.GetValue("RETENTION_DAYS", 30);
+    var count = await service.ClearOldExtractsAsync(days);
+    Console.WriteLine($"Cleared {count} extracts.");
     return;
 }
 
@@ -48,6 +61,7 @@ if (app.Environment.IsDevelopment())
 app.MapHealthChecks("/health/live");
 app.MapHealthChecks("/health/ready");
 app.MapControllers();
+app.MapRazorPages();
 
 app.Run();
 

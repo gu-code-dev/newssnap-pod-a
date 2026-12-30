@@ -1,0 +1,19 @@
+﻿@page
+@model NewsSnap.Api.Pages.Admin.Moderation.IndexModel
+
+<h1>Moderation queue</h1>
+
+@if (Model.Items.Count == 0)
+{
+    <p>No failed stories.</p>
+}
+else
+{
+    <table class="table">
+      <tr><th>Headline</th><th>ID</th></tr>
+      @foreach (var story in Model.Items)
+      {
+        <tr><td>@story.Headline</td><td>@story.Id</td></tr>
+      }
+    </table>
+}
