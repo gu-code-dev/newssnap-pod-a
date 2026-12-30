@@ -111,3 +111,17 @@ public sealed class CategoryConfiguration : IEntityTypeConfiguration<Category>
         b.HasIndex(x => x.Name).IsUnique();
     }
 }
+public sealed class CommentConfiguration : IEntityTypeConfiguration<Comment>
+{
+    public void Configure(EntityTypeBuilder<Comment> b)
+    {
+        b.HasKey(x => x.Id);
+        b.Property(x => x.Text).HasMaxLength(Comment.MaxTextLength);
+        b.Ignore(x => x.IsRemoved);
+        b.HasIndex(x => new { x.StoryId, x.CreatedAt, x.Id });
+        b.HasOne<Story>().WithMany().HasForeignKey(x => x.StoryId)
+            .OnDelete(DeleteBehavior.Restrict);
+        b.HasOne<Reader>().WithMany().HasForeignKey(x => x.ReaderId)
+            .OnDelete(DeleteBehavior.Restrict);
+    }
+}

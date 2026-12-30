@@ -14,6 +14,7 @@ public sealed class NewsSnapDbContext(DbContextOptions<NewsSnapDbContext> option
     public DbSet<Interaction> Interactions => Set<Interaction>();
     public DbSet<Snap> Snaps => Set<Snap>();
     public DbSet<Category> Categories => Set<Category>();
+    public DbSet<Comment> Comments => Set<Comment>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder) =>
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(NewsSnapDbContext).Assembly);

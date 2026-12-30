@@ -1,8 +1,9 @@
-using FluentValidation;
+﻿using FluentValidation;
 
 using Microsoft.EntityFrameworkCore;
 
 using NewsSnap.Application.Feed;
+using NewsSnap.Application.Interactions;
 using NewsSnap.Application.Retention;
 using NewsSnap.Infrastructure.Persistence;
 
@@ -10,6 +11,9 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
 builder.Services.AddRazorPages();
+builder.Services.AddScoped<IInteractionStore, InteractionStore>();
+builder.Services.AddScoped<IInteractionService, InteractionService>();
+builder.Services.AddScoped<IValidator<CreateCommentRequest>, CreateCommentValidator>();
 builder.Services.AddOpenApi();
 builder.Services.AddHealthChecks();
 builder.Services.AddProblemDetails();
